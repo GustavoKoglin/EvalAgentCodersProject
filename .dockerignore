@@ -1,0 +1,14 @@
+.git
+.github
+.vercel
+.next
+node_modules
+.env*
+**/.env*
+.agents
+.claude
+infra
+observability
+**/*.tfstate*
+**/.terraform
+**/*.kubeconfig

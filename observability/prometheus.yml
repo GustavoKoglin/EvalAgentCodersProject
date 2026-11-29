@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 60s
+scrape_configs:
+  - job_name: ressonar-api
+    scheme: https
+    metrics_path: /api/metrics
+    static_configs:
+      - targets: [ressonar-project-eval.vercel.app]
+  - job_name: ressonar-http
+    metrics_path: /probe
+    params:
+      module: [http_ok]
+    static_configs:
+      - targets:
+          - https://ressonar-project-eval.vercel.app/auth/sign-up
+          - https://ressonar-project-eval.vercel.app/api/health/ready
+          - https://ressonar-project-eval.vercel.app/demonstracao
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115

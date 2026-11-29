@@ -1,0 +1,39 @@
+name: Resumo de avaliações com Mastra
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "27 3 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: ressonar-mastra
+  cancel-in-progress: false
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verificar se chegaram avaliações
+        id: check
+        run: |
+          result=$(curl -fsS "$APP_URL/api/v1/automations/digest")
+          echo "needed=$(jq -r '.stats.total > 0 and .stats.total != (.digest.count // 0)' <<< "$result")" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@v2
+        if: steps.check.outputs.needed == 'true'
+        with:
+          bun-version: 1.4.5
+      - name: Executar modelo aberto e publicar a síntese
+        if: steps.check.outputs.needed == 'true'
+        env:
+          DIGEST_SECRET: ${{ secrets.DIGEST_SECRET }}
+        run: |
+          bun install --frozen-lockfile
+          docker run -d --name ressonar-ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.40.19
+          curl --fail --retry 20 --retry-all-errors --retry-delay 2 http://localhost:11434/api/version
+          docker exec ressonar-ollama ollama pull qwen2.5:1.5b
+          bun scripts/generate-digest.ts

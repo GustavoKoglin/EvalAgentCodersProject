@@ -1,0 +1,36 @@
+name: ressonar
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ressonar
+      POSTGRES_USER: ressonar
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-desenvolvimento-local}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ressonar -d ressonar"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://ressonar:${LOCAL_DB_PASSWORD:-desenvolvimento-local}@db/ressonar
+    depends_on:
+      db:
+        condition: service_healthy
+  app:
+    image: ressonar:local
+    build: .
+    ports: ["127.0.0.1:3420:3000"]
+    environment:
+      DATABASE_URL: postgresql://ressonar:${LOCAL_DB_PASSWORD:-desenvolvimento-local}@db/ressonar
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres_data:

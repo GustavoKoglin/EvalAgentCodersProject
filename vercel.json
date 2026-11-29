@@ -1,0 +1,15 @@
+{
+  "framework": "nextjs",
+  "crons": [
+    {
+      "path": "/api/v1/automations/daily",
+      "schedule": "5 1 * * *"
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "main": false,
+      "production": true
+    }
+  }
+}

@@ -1,0 +1,75 @@
+name: Integração e entrega
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.5
+      - name: Construir a imagem e preparar o PostgreSQL de teste
+        run: docker compose up --build -d
+      - name: Testar o cadastro e as automações pelo contêiner
+        run: |
+          curl --fail --retry 20 --retry-all-errors --retry-delay 2 http://localhost:3420/api/health/ready
+          bun tests/integration.ts
+      - name: Validar infraestrutura e subir cluster efêmero
+        run: |
+          terraform -chdir=infra/kubernetes fmt -check
+          terraform -chdir=infra/kubernetes init -lockfile=readonly
+          terraform -chdir=infra/kubernetes validate
+          kind create cluster --name ressonar --wait 2m
+          kind load docker-image ressonar:local --name ressonar
+          db=$(docker compose ps -q db)
+          docker network connect kind "$db"
+          ip=$(docker inspect -f '{{ (index .NetworkSettings.Networks "kind").IPAddress }}' "$db")
+          kubectl create namespace ressonar
+          kubectl -n ressonar create secret generic ressonar-runtime --from-literal=DATABASE_URL="postgresql://ressonar:desenvolvimento-local@$ip/ressonar"
+          terraform -chdir=infra/kubernetes apply -auto-approve -var=context=kind-ressonar -var=image=ressonar:local
+          kubectl -n ressonar port-forward service/ressonar 3422:80 >/tmp/ressonar-forward.log 2>&1 &
+          curl --fail --retry 20 --retry-all-errors --retry-delay 2 http://localhost:3422/api/health/ready
+          TEST_BASE_URL=http://localhost:3422 bun tests/integration.ts
+      - name: Publicar no GHCR a imagem testada
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          docker tag ressonar:local "$image"
+          docker push "$image"
+
+  release:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Avançar a branch de produção para o commit aprovado
+        run: git push origin "$GITHUB_SHA:refs/heads/production"
