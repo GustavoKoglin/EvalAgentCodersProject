@@ -20,3 +20,30 @@ const report = await (await post("/api/v1/automations/daily",{})).json();
 assert(report.registrations >= 1);
 assert.deepEqual(await (await post("/api/v1/automations/daily",{})).json(),report);
 console.log("Contrato HTTP, concorrência, persistência, idempotência e automações aprovados.");
+const createProduct = async (name:string) => {
+  const response=await post("/api/v1/products",{name});
+  assert.equal(response.status,201);
+  return (await response.json()).id as string;
+};
+const lamp=await createProduct("Luminária "+randomUUID());
+const book=await createProduct("Livro "+randomUUID());
+assert.equal((await post("/api/v1/feedback",{...feedback,id:randomUUID(),product:lamp,rating:3})).status,201);
+for(const [product,total] of [[lamp,1],[book,0]] as const) {
+  const snapshot=await (await fetch(base+"/api/v1/automations/digest?product="+product)).json();
+  assert.equal(snapshot.product,product);
+  assert.equal(snapshot.stats.total,total);
+}
+const created=accounts.find(r=>r.status===201)!;
+const sessionCookie=created.headers.get("set-cookie")!;
+assert(sessionCookie.includes("HttpOnly"));
+const cookie=sessionCookie.split(";")[0];
+const session=async(value:string)=> (await (await fetch(base+"/api/auth/session",{headers:{cookie:value}})).json()).user;
+assert.equal((await session(cookie)).first_name,user.firstName);
+assert.equal((await post("/api/auth/login",{email:user.email,password:"incorrecta"})).status,401);
+const signedIn=await post("/api/auth/login",{email:user.email,password:user.password});
+assert.equal(signedIn.status,200);
+const loginCookie=signedIn.headers.get("set-cookie")!.split(";")[0];
+assert.equal((await session(loginCookie)).first_name,user.firstName);
+await fetch(base+"/api/auth/session",{method:"DELETE",headers:{cookie:loginCookie}});
+assert.equal(await session(loginCookie),null);
+assert.equal((await post("/api/auth/firebase",{token:"invalid-token"})).status,401);

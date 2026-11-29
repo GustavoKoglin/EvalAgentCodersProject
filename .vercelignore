@@ -12,3 +12,4 @@ observability/
 tests/
 Dockerfile
 compose.yaml
+*-firebase-adminsdk-*.json

@@ -12,3 +12,4 @@ node_modules/
 *.tfplan
 *.tfvars
 *.kubeconfig
+*-firebase-adminsdk-*.json

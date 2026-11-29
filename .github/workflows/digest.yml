@@ -18,17 +18,10 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Verificar se chegaram avaliações
-        id: check
-        run: |
-          result=$(curl -fsS "$APP_URL/api/v1/automations/digest")
-          echo "needed=$(jq -r '.stats.total > 0 and .stats.total != (.digest.count // 0)' <<< "$result")" >> "$GITHUB_OUTPUT"
       - uses: oven-sh/setup-bun@v2
-        if: steps.check.outputs.needed == 'true'
         with:
           bun-version: 1.4.5
       - name: Executar modelo aberto e publicar a síntese
-        if: steps.check.outputs.needed == 'true'
         env:
           DIGEST_SECRET: ${{ secrets.DIGEST_SECRET }}
         run: |

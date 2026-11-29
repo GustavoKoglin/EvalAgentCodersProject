@@ -6,6 +6,7 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1 CONTAINER_BUILD=1
+ARG NEXT_PUBLIC_FIREBASE_API_KEY
 RUN bun run build
 
 FROM build AS migrate

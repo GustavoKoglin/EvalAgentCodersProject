@@ -1,3 +1,5 @@
+import { setSession } from "@/server/session";
+import { NextResponse } from "next/server";
 import { TRPCError } from "@trpc/server";
 import { accountApi } from "@/server/accounts";
 
@@ -16,7 +18,7 @@ export async function POST(request: Request) {
 
   try {
     const account = await accountApi.signUp(body);
-    return Response.json(account, { status: 201 });
+    return setSession(NextResponse.json({id:account.id}, { status: 201 }),account.token,request.url);
   } catch (error) {
     if (error instanceof TRPCError) {
       if (error.code === "CONFLICT") return Response.json({ error: error.message }, { status: 400 });

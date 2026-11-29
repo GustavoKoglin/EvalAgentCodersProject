@@ -2,13 +2,13 @@ import { getDatabase } from "./database";
 
 export const demoProduct = "fones-sem-fio";
 
-export async function productSummary() {
+export async function productSummary(product:string|null = null) {
   const sql = getDatabase();
   const [summary] = await sql`
     select count(*)::int as total, round(avg(rating), 1)::float as average,
       count(*) filter (where rating >= 4)::int as positive,
       count(*) filter (where rating <= 2)::int as negative
-    from project_eval.feedback where product = ${demoProduct}
+    from project_eval.feedback where (${product}::text is null or product = ${product})
   `;
   return { total: Number(summary.total), average: summary.average as number | null,
     positive: Number(summary.positive), negative: Number(summary.negative) };

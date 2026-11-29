@@ -12,3 +12,4 @@ observability
 **/*.tfstate*
 **/.terraform
 **/*.kubeconfig
+*-firebase-adminsdk-*.json
