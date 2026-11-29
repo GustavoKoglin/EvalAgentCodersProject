@@ -30,6 +30,8 @@ jobs:
         with:
           terraform_version: 1.14.5
       - name: Construir a imagem e preparar o PostgreSQL de teste
+        env:
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
         run: docker compose up --build -d
       - name: Testar o cadastro e as automações pelo contêiner
         run: |
@@ -73,3 +75,18 @@ jobs:
           fetch-depth: 0
       - name: Avançar a branch de produção para o commit aprovado
         run: git push origin "$GITHUB_SHA:refs/heads/production"
+      - name: Confirmar o deploy no domínio de produção da Vercel
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        timeout-minutes: 12
+        run: |
+          for attempt in {1..60}; do
+            if curl --fail --silent --show-error --max-time 5 "$APP_URL/api/health/ready" |
+              jq -e --arg sha "$GITHUB_SHA" '.status == "ready" and .commit == $sha' >/dev/null; then
+              echo "Deploy confirmado em $APP_URL para $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::A Vercel não confirmou a versão esperada no domínio de produção."
+          exit 1
