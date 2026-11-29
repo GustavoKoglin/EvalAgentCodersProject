@@ -1,3 +1,5 @@
+**Português** | [English](README.en.md)
+
 # Ressonar · EvalAgentCodersProject
 
 Plataforma da Coders University para criar contas, avaliar um produto e acompanhar os resultados. A demonstração roda em HTTPS na Vercel, com PostgreSQL no Supabase.

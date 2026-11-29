@@ -1,5 +1,5 @@
 "use client";
-
+import { useLanguage } from "@/components/language";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -37,6 +37,7 @@ async function registerAccount(data: SignUp) {
 }
 
 export function SignUpForm() {
+  const { t, locale } = useLanguage();
   const router = useRouter();
   const [client] = useState(() => new QueryClient());
   const [visible, setVisible] = useState<Record<string, boolean>>({});
@@ -55,24 +56,24 @@ export function SignUpForm() {
       const secret = key === "password" || key === "confirmPassword";
       const error = errors[key]?.message;
       return <div className={key === "firstName" || key === "lastName" ? "field half" : "field"} key={key}>
-        <Label htmlFor={key}>{label}</Label>
+        <Label htmlFor={key}>{t(label)}</Label>
         <div className="input-wrap">
           <Input id={key} type={secret && !visible[key] ? "password" : key === "email" ? "email" : "text"}
-            autoComplete={autocomplete} placeholder={placeholder} required
+            autoComplete={autocomplete} placeholder={t(placeholder)} required
             className={secret ? "has-toggle" : ""} aria-invalid={!!error}
             aria-describedby={error ? key + "-error" : undefined} {...register(key)} />
-          {secret && <button className="eye" type="button" aria-label={label + (visible[key] ? ", ocultar" : ", mostrar")}
+          {secret && <button className="eye" type="button" aria-label={t(label) + (locale === "en" ? (visible[key] ? ", hide" : ", show") : (visible[key] ? ", ocultar" : ", mostrar"))}
             aria-pressed={!!visible[key]} onClick={() => setVisible(v => ({ ...v, [key]: !v[key] }))}>
             {visible[key] ? <EyeOff size={17} /> : <Eye size={17} />}
           </button>}
         </div>
-        {error && <p className="field-error" id={key + "-error"} role="alert">{error}</p>}
+        {error && <p className="field-error" id={key + "-error"} role="alert">{t(error)}</p>}
       </div>;
     })}
-    {mutation.isError && <p role="alert" className="server-error">{mutation.error.message}</p>}
+    {mutation.isError && <p role="alert" className="server-error">{t(mutation.error.message)}</p>}
     <Button className="submit" type="submit" disabled={mutation.isPending || mutation.isSuccess}>
       {mutation.isPending && <LoaderCircle className="spin" aria-hidden="true" />}
-      {mutation.isPending ? "Criando conta…" : mutation.isSuccess ? "Conta criada" : "Criar conta"}
+      {t(mutation.isPending ? "Criando conta…" : mutation.isSuccess ? "Conta criada" : "Criar conta")}
     </Button>
   </form>;
 }

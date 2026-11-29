@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/components/language";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Snapshot = {
@@ -7,8 +8,9 @@ type Snapshot = {
   digest: {text:string;count:number}|null;
 };
 export function Demo() {
+  const { t, locale } = useLanguage();
   const [view,setView] = useState<Snapshot|null>(null);
-  const [report,setReport] = useState("");
+  const [report,setReport] = useState<{day:string;registrations:number}|null>(null);
   const [notice,setNotice] = useState("");
   const [busy,setBusy] = useState(false);
   const id = useRef<string|null>(null);
@@ -39,18 +41,18 @@ export function Demo() {
       const r = await fetch("/api/v1/automations/daily",{method:"POST"});
       if (!r.ok) throw new Error();
       const data=await r.json();
-      setReport(data.day + " (UTC) · Cadastros: " + data.registrations);
-    } catch {setReport("Falha ao gerar o relatório. Tente novamente.");}
+      setReport(data);
+    } catch {setNotice("Falha ao gerar o relatório. Tente novamente.");}
   }
-  return <div className="demo-grid"><section><h2>Fones de ouvido sem fio</h2>
+  return <div className="demo-grid"><section><h2>{t("Fones de ouvido sem fio")}</h2>
     <form onSubmit={submit} onChange={()=>{id.current=null;}}>
-      <label htmlFor="rating">Sua nota</label><select name="rating" id="rating" defaultValue="" required><option value="" disabled>Escolha uma nota</option>{[1,2,3,4,5].map(n=><option value={n} key={n}>{n} de 5</option>)}</select>
-      <label htmlFor="comment">Sua experiência</label><textarea id="comment" name="comment" minLength={3} maxLength={500} required placeholder="Como foram o som, o conforto ou a bateria?" />
-      <button disabled={busy}>{busy?"Enviando…":"Enviar avaliação"}</button><p role="status">{notice}</p>
-    </form></section><section aria-live="polite"><h2>Resumo do produto</h2>
-      {view ? <><p>{view.stats.total} avaliações · Média {view.stats.average?.toLocaleString("pt-BR") ?? "—"} de 5</p>
-      <p>{view.topics.length ? "Temas mencionados: " + view.topics.map(t=>t.topic+" ("+t.mentions+")").join(", ")+"." : "Os temas aparecem conforme chegam as avaliações."}</p>
-      {view.digest && <><h3>Síntese do agente</h3><p>{view.digest.text}</p><small>Gerada com {view.digest.count} avaliações.</small></>}</> : <p>Consultando avaliações…</p>}
-      <h2>Cadastros do dia</h2><p>Consulte o total de hoje. O agendamento fecha o dia anterior em UTC.</p><button onClick={updateReport}>Gerar relatório</button><p role="status">{report}</p>
+      <label htmlFor="rating">{t("Sua nota")}</label><select name="rating" id="rating" defaultValue="" required><option value="" disabled>{t("Escolha uma nota")}</option>{[1,2,3,4,5].map(n=><option value={n} key={n}>{n} {locale==="en"?"of 5":"de 5"}</option>)}</select>
+      <label htmlFor="comment">{t("Sua experiência")}</label><textarea id="comment" name="comment" minLength={3} maxLength={500} required placeholder={t("Como foram o som, o conforto ou a bateria?")} />
+      <button disabled={busy}>{t(busy?"Enviando…":"Enviar avaliação")}</button><p role="status">{t(notice)}</p>
+    </form></section><section aria-live="polite"><h2>{t("Resumo do produto")}</h2>
+      {view ? <><p>{view.stats.total} {locale==="en"?"reviews · Average":"avaliações · Média"} {view.stats.average?.toLocaleString(locale) ?? "—"} {locale==="en"?"of 5":"de 5"}</p>
+      <p>{view.topics.length ? t("Temas mencionados: ") + view.topics.map(item=>t(item.topic)+" ("+item.mentions+")").join(", ")+"." : t("Os temas aparecem conforme chegam as avaliações.")}</p>
+      {view.digest && <><h3>{t("Síntese do agente")}</h3><p lang="pt-BR">{view.digest.text}</p><small>{locale==="en"?"Portuguese summary based on":"Gerada com"} {view.digest.count} {locale==="en"?"reviews.":"avaliações."}</small></>}</> : <p>{t("Consultando avaliações…")}</p>}
+      <h2>{t("Cadastros do dia")}</h2><p>{t("Consulte o total de hoje. O agendamento fecha o dia anterior em UTC.")}</p><button onClick={updateReport}>{t("Gerar relatório")}</button><p role="status">{report && report.day + " (UTC) · " + (locale === "en" ? "Registrations: " : "Cadastros: ") + report.registrations}</p>
     </section></div>;
 }

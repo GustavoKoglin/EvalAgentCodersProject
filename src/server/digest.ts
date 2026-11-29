@@ -6,8 +6,8 @@ export async function feedbackTopics() {
   return sql<{ topic: string; mentions: number; average: number }[]>`
     select t.topic, count(*)::int as mentions, round(avg(f.rating),1)::float as average
     from project_eval.feedback f
-    join (values ('conforto','confort|almofad'),('som','som|áudio|audio|grave|agudo'),
-      ('bateria','bateria|carga'),('conexão','bluetooth|conex|conect'),('preço','preço|caro|barato'))
+    join (values ('conforto','confort|almofad|comfort|cushion'),('som','som|áudio|audio|grave|agudo|sound|bass|treble'),
+      ('bateria','bateria|carga|battery|charg'),('conexão','bluetooth|conex|conect|connect'),('preço','preço|caro|barato|price|expensive|cheap'))
       as t(topic, pattern) on lower(f.comment) ~ t.pattern
     where f.product = ${demoProduct} group by t.topic order by mentions desc, t.topic
   `;
