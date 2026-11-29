@@ -12,9 +12,9 @@ export default function Login(){
   try{const r=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw Error();location.assign("/demonstracao");}
   catch{setError(true);setBusy(false);}
  }
- return <main className="login-page"><Link href="/">Ressonar</Link><h1>{en?"Sign in":"Entrar"}</h1>
+ return <><h1>{en?"Sign in":"Entrar"}</h1><p className="form-intro">{en?"Access your product reviews.":"Acesse suas avaliações de produtos."}</p><GoogleButton />
  <form onSubmit={submit} className="signup-form"><label className="field">E-mail<input name="email" type="email" autoComplete="username" required/></label>
  <label className="field">{en?"Password":"Senha"}<input name="password" type="password" autoComplete="current-password" required/></label>
  {error&&<p className="server-error" role="alert">{en?"Could not sign in. Check your email and password.":"Não foi possível entrar. Confira seu e-mail e sua senha."}</p>}
- <button className="submit" disabled={busy}>{en?"Sign in":"Entrar"}</button></form><GoogleButton/><Link className="demo-link" href="/auth/sign-up">{en?"Create an account":"Criar conta"}</Link></main>;
+ <button className="submit" disabled={busy}>{en?"Sign in":"Entrar"}</button></form><p className="auth-switch">{en?"New to EvalAgent?":"Primeira vez aqui?"} <Link href="/auth/sign-up">{en?"Create an account":"Criar conta"}</Link></p></>;
 }

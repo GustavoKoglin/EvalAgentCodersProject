@@ -90,3 +90,12 @@ jobs:
           done
           echo "::error::A Vercel não confirmou a versão esperada no domínio de produção."
           exit 1
+
+
+      - name: Verificar autenticação Firebase na Vercel
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          status=$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' \
+            --json '{"token":"invalid-token"}' "$APP_URL/api/auth/firebase")
+          test "$status" = "401"

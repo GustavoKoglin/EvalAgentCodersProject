@@ -6,10 +6,10 @@ import "@fontsource/instrument-serif/400.css";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  if ((await cookies()).get("ressonar_lang")?.value === "en") return { title: "Ressonar · Product reviews", description: "Create your account and share your product reviews." };
+  if ((await cookies()).get("ressonar_lang")?.value === "en") return { title: "EvalAgent · Product reviews", description: "Create your account and share your product reviews." };
   return {
-  title: "Ressonar · Avaliações de produtos",
-  description: "Crie sua conta na plataforma de avaliações de produtos Ressonar.",
+  title: "EvalAgent · Avaliações de produtos",
+  description: "Crie sua conta na plataforma de avaliações de produtos EvalAgent.",
 };
 
 }
