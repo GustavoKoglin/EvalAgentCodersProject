@@ -39,7 +39,7 @@ Open [localhost:3420](http://localhost:3420). PostgreSQL uses a persistent volum
 
 ## Continuous delivery and Kubernetes
 
-The [CI workflow](.github/workflows/ci.yml) builds the image on pull requests and pushes to main, tests it against PostgreSQL, validates Terraform and applies it to an ephemeral kind cluster. It runs the HTTP suite again against the Kubernetes Service. Successful main builds publish the tested image to GHCR with its commit SHA and advance the production branch by fast-forward.
+The [CI workflow](.github/workflows/ci.yml) builds the image on pull requests and pushes to main, tests it against PostgreSQL, validates Terraform and applies it to an ephemeral kind cluster. It runs the HTTP suite again against the Kubernetes Service. Successful main builds publish the tested image to GHCR with its commit SHA and advance the production branch by fast-forward. Vercel automatically deploys this branch. The workflow checks the commit SHA and database readiness at `/api/health/ready` on the production domain.
 
 For your own cluster, create a `ressonar` namespace and a `ressonar-runtime` Secret containing `DATABASE_URL`. The database must be migrated and reachable from the pods. The secret stays outside Terraform state. Configure a registry pull credential for private images or load a local image using `kind load docker-image`.
 

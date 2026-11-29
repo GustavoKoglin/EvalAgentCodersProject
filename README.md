@@ -38,7 +38,7 @@ A stack expõe a aplicação em [localhost:3420](http://localhost:3420). O Postg
 
 ## CI, Kubernetes e entrega
 
-Em pull requests e pushes à `main`, o GitHub Actions constrói a imagem, testa a API com PostgreSQL, valida o Terraform e aplica a configuração em um cluster Kubernetes temporário com kind. A suíte HTTP roda novamente contra o Service. Em `main`, o pipeline publica a imagem testada no GHCR, identificada pelo SHA, e avança a branch `production` por fast-forward. [Workflow de integração e entrega](.github/workflows/ci.yml).
+Em pull requests e pushes à `main`, o GitHub Actions constrói a imagem, testa a API com PostgreSQL, valida o Terraform e aplica a configuração em um cluster Kubernetes temporário com kind. A suíte HTTP roda novamente contra o Service. Em `main`, o pipeline publica a imagem testada no GHCR, identificada pelo SHA, e avança a branch `production` por fast-forward. A Vercel publica essa branch automaticamente. O workflow confirma o SHA e a conexão com o banco em `/api/health/ready` no domínio de produção. [Workflow de integração e entrega](.github/workflows/ci.yml).
 
 Para aplicar a infraestrutura em um cluster próprio, prepare um namespace `ressonar` com o Secret `ressonar-runtime` contendo `DATABASE_URL`. Use um PostgreSQL migrado e acessível pelos pods. O Secret fica fora do estado do Terraform. Em clusters com acesso restrito ao GHCR, configure a credencial de pull no ServiceAccount do namespace ou carregue a imagem com `kind load docker-image`.
 
