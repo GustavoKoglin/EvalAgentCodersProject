@@ -64,7 +64,8 @@ Abra o [painel Ressonar local](http://127.0.0.1:3430/d/ressonar-prod). Prometheu
 | Rota | Uso |
 | --- | --- |
 | `POST /api/v1/sign-up` | Cadastro com nome, sobrenome, e-mail, senha e confirmação. Devolve 201 e o Nano ID. |
-| `POST /api/v1/feedback` | Avaliação com UUID, produto, nota de 1 a 5 e comentário. O produto da demonstração é `fones-sem-fio`. |
+| `GET /api/v1/products`, `POST /api/v1/products` | Liste os produtos ou cadastre um pelo nome. Os resumos aceitam `?product=ID`. |
+| `POST /api/v1/feedback` | Avaliação com UUID, produto, nota de 1 a 5 e comentário. Use o ID devolvido pelo catálogo. |
 | `GET /api/v1/automations/digest` | Estatísticas, temas e última síntese gerada. |
 | `POST /api/v1/automations/digest` | Grava o resumo de uma versão da amostra com o token privado `DIGEST_SECRET`. |
 | `POST /api/v1/automations/daily` | Recalcula e persiste os cadastros de hoje. |

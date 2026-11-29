@@ -9,7 +9,7 @@ A Coders University product review platform. Create an account, review a product
 ## Walkthrough for the instructor
 
 1. Try registering with two different passwords. Correct the confirmation and submit. A successful registration opens the confirmation page. Trying the same email again shows an error.
-2. In the review lab, rate the wireless headphones and write a comment. Submitting updates the average rating and topic counts. Each submission has a UUID so a network retry can safely repeat it.
+2. In the review lab, select any existing product or add one by name, then rate it and write a comment. Submitting updates the average rating and topic counts. Each submission has a UUID so a network retry can safely repeat it.
 3. Choose **Generate report** to see today’s registration count in UTC. Running the report again updates the same row. Vercel Cron closes the previous UTC day at 01:05 UTC daily.
 4. The AI summary identifies how many reviews it covers. The **Resumo de avaliações com Mastra** GitHub workflow checks for new reviews at 03:27 UTC daily and supports manual runs. Mastra calls a Qwen model through Ollama on the runner. The model receives aggregated ratings and recognized topics. Generated summaries are written in Portuguese.
 5. The [Grafana Cloud monitor](https://gustavokoglin.grafana.net/a/grafana-synthetic-monitoring-app/checks/8352) measures registration page availability and response times. Access requires a Grafana account with permission on the stack. [Aggregated metrics](https://evalagent-xi.vercel.app/api/metrics) are also available online.
@@ -65,7 +65,8 @@ Open the [local Grafana dashboard](http://127.0.0.1:3430/d/ressonar-prod). Prome
 | Route | Purpose |
 | --- | --- |
 | `POST /api/v1/sign-up` | Register with first name, last name, email, password and confirmation. Returns HTTP 201 and a Nano ID. |
-| `POST /api/v1/feedback` | Submit a UUID, product, rating from 1 to 5 and comment. The demo product is `fones-sem-fio`. |
+| `GET /api/v1/products`, `POST /api/v1/products` | List products or add one by name. Summary endpoints accept `?product=ID`. |
+| `POST /api/v1/feedback` | Submit a UUID, product, rating from 1 to 5 and comment. Use the ID returned by the catalog. |
 | `GET /api/v1/automations/digest` | Read statistics, topics and the latest AI summary. |
 | `POST /api/v1/automations/digest` | Store a versioned summary using the private `DIGEST_SECRET`. |
 | `POST /api/v1/automations/daily` | Recalculate and persist today's registration count. |

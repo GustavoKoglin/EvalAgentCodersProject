@@ -20,3 +20,16 @@ const report = await (await post("/api/v1/automations/daily",{})).json();
 assert(report.registrations >= 1);
 assert.deepEqual(await (await post("/api/v1/automations/daily",{})).json(),report);
 console.log("Contrato HTTP, concorrência, persistência, idempotência e automações aprovados.");
+const createProduct = async (name:string) => {
+  const response=await post("/api/v1/products",{name});
+  assert.equal(response.status,201);
+  return (await response.json()).id as string;
+};
+const lamp=await createProduct("Luminária "+randomUUID());
+const book=await createProduct("Livro "+randomUUID());
+assert.equal((await post("/api/v1/feedback",{...feedback,id:randomUUID(),product:lamp,rating:3})).status,201);
+for(const [product,total] of [[lamp,1],[book,0]] as const) {
+  const snapshot=await (await fetch(base+"/api/v1/automations/digest?product="+product)).json();
+  assert.equal(snapshot.product,product);
+  assert.equal(snapshot.stats.total,total);
+}

@@ -7,7 +7,7 @@ type Snapshot = {
   topics: {topic:string;mentions:number}[];
   digest: {text:string;count:number}|null;
 };
-export function Demo() {
+export function Demo({product,name}:{product:string;name:string}) {
   const { t, locale } = useLanguage();
   const [view,setView] = useState<Snapshot|null>(null);
   const [report,setReport] = useState<{day:string;registrations:number}|null>(null);
@@ -15,10 +15,10 @@ export function Demo() {
   const [busy,setBusy] = useState(false);
   const id = useRef<string|null>(null);
   const load = useCallback(async () => {
-    const r = await fetch("/api/v1/automations/digest", {cache:"no-store"});
+    const r = await fetch("/api/v1/automations/digest?product="+encodeURIComponent(product), {cache:"no-store"});
     if (!r.ok) throw new Error("Falha ao consultar o resumo.");
     setView(await r.json());
-  }, []);
+  }, [product]);
   useEffect(() => {load().catch(e => setNotice(e.message));}, [load]);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,7 +28,7 @@ export function Demo() {
     id.current ??= crypto.randomUUID();
     try {
       const r = await fetch("/api/v1/feedback", {method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({id:id.current,product:"fones-sem-fio",rating:Number(values.get("rating")),comment:values.get("comment")})});
+        body:JSON.stringify({id:id.current,product,rating:Number(values.get("rating")),comment:values.get("comment")})});
       if (!r.ok) throw new Error("Confira sua avaliação e tente novamente.");
       id.current=null;
       form.reset();
@@ -44,10 +44,10 @@ export function Demo() {
       setReport(data);
     } catch {setNotice("Falha ao gerar o relatório. Tente novamente.");}
   }
-  return <div className="demo-grid"><section><h2>{t("Fones de ouvido sem fio")}</h2>
+  return <div className="demo-grid"><section><h2>{t(name)}</h2>
     <form onSubmit={submit} onChange={()=>{id.current=null;}}>
       <label htmlFor="rating">{t("Sua nota")}</label><select name="rating" id="rating" defaultValue="" required><option value="" disabled>{t("Escolha uma nota")}</option>{[1,2,3,4,5].map(n=><option value={n} key={n}>{n} {locale==="en"?"of 5":"de 5"}</option>)}</select>
-      <label htmlFor="comment">{t("Sua experiência")}</label><textarea id="comment" name="comment" minLength={3} maxLength={500} required placeholder={t("Como foram o som, o conforto ou a bateria?")} />
+      <label htmlFor="comment">{t("Sua experiência")}</label><textarea id="comment" name="comment" minLength={3} maxLength={500} required placeholder={locale==="en"?"What worked well? What could be better?":"O que funcionou bem? O que poderia melhorar?"} />
       <button disabled={busy}>{t(busy?"Enviando…":"Enviar avaliação")}</button><p role="status">{t(notice)}</p>
     </form></section><section aria-live="polite"><h2>{t("Resumo do produto")}</h2>
       {view ? <><p>{view.stats.total} {locale==="en"?"reviews · Average":"avaliações · Média"} {view.stats.average?.toLocaleString(locale) ?? "—"} {locale==="en"?"of 5":"de 5"}</p>
