@@ -37,6 +37,8 @@ jobs:
         run: |
           curl --fail --retry 20 --retry-all-errors --retry-delay 2 http://localhost:3420/api/health/ready
           bun tests/integration.ts
+          docker compose cp tests/google-link.cjs app:/tmp/google-link.cjs
+          docker compose exec -T app node /tmp/google-link.cjs
       - name: Validar infraestrutura e subir cluster efêmero
         run: |
           terraform -chdir=infra/kubernetes fmt -check

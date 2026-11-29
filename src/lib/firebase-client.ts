@@ -12,7 +12,8 @@ export async function signInWithGoogle(){
   await setPersistence(auth,inMemoryPersistence);
   const {user}=await signInWithPopup(auth,new GoogleAuthProvider());
   try{
-    const response=await fetch("/api/auth/firebase",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:await user.getIdToken()})});
-    if(!response.ok)throw Error(response.status===409?"account-exists":"google");
-  }finally{await signOut(auth);}
+    return await user.getIdToken();
+  } finally {
+    await signOut(auth);
+  }
 }

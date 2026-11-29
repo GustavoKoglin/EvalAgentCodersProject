@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 import { NextResponse } from "next/server";
+import bcrypt from "bcrypt";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 import { getDatabase } from "@/server/database";
@@ -48,9 +49,29 @@ export async function POST(request: Request) {
   if (age < -5 || age > 300) return new Response(null, { status: 401 });
 
   const names = (claims.name?.trim() || claims.email).split(/\s+/);
-  const [row] = await getDatabase()`select project_eval.google_login(
+  const sql = getDatabase();
+  const [row] = await sql`select project_eval.google_login(
     ${claims.sub}, ${claims.email.toLowerCase()}, ${names[0].slice(0, 100)},
     ${names.slice(1).join(" ").slice(0, 100) || "—"}, ${nanoid()}) as id`;
-  if (!row.id) return new Response(null, { status: 409 });
-  return setSession(NextResponse.json({ ok: true }), await startSession(row.id), request.url);
+  let accountId = row.id;
+  if (!accountId) {
+    const email = claims.email.toLowerCase();
+    const [account] = await sql`select * from project_eval.password_login(${email})`;
+    if (!account?.password_hash || data.linkAccount !== true) {
+      return NextResponse.json({ error: "account_conflict" }, { status: 409 });
+    }
+    if (data.password === undefined) {
+      return NextResponse.json({ status: "confirm_password", email });
+    }
+    if (typeof data.password !== "string" || !data.password.length ||
+        Buffer.byteLength(data.password) > 72 || data.password.includes("\0") ||
+        !(await bcrypt.compare(data.password, account.password_hash))) {
+      return NextResponse.json({ error: "incorrect_password" }, { status: 401 });
+    }
+    const [result] = await sql`select project_eval.link_google(
+      ${account.id}, ${email}, ${claims.sub}, ${account.password_hash}) as linked`;
+    if (!result.linked) return NextResponse.json({ error: "account_conflict" }, { status: 409 });
+    accountId = account.id;
+  }
+  return setSession(NextResponse.json({ ok: true }), await startSession(accountId), request.url);
 }
