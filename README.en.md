@@ -76,3 +76,9 @@ Open the [local Grafana dashboard](http://127.0.0.1:3430/d/ressonar-prod). Prome
 | `GET /api/health/live`, `/api/health/ready`, `/api/metrics` | Process liveness, database readiness and Prometheus metrics. |
 
 [Architecture](ARCHITECTURE.md) · [Registration specification](specs/sign-up.md) · [Specification template](specs/template.md) · [Design skill](.agents/skills/frontend-design/SKILL.md) · [Illustrative photograph](https://images.unsplash.com/photo-1546435770-a3e426bf472b)
+
+## Sign in
+
+Email registration starts a seven-day session. Existing users can sign in with their original password at `/auth/login`. The catalog shows the signed-in name and a sign-out control. The browser holds an HttpOnly cookie and the database stores a hash of the token.
+
+**Continue with Google** uses the modular Firebase Authentication SDK. The server verifies the ID token with Firebase Admin for project `evalagentproject`. Password accounts use PostgreSQL and bcrypt. Matching email addresses alone do not link identities. Set `NEXT_PUBLIC_FIREBASE_API_KEY` before building and add the deployment host under Firebase **Authentication → Settings → Authorized domains**.

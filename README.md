@@ -77,3 +77,9 @@ Abra o [painel Ressonar local](http://127.0.0.1:3430/d/ressonar-prod). Prometheu
 ## Materiais
 
 [Arquitetura](ARCHITECTURE.md) · [Spec de cadastro](specs/sign-up.md) · [Modelo de spec](specs/template.md) · [Skill de design](.agents/skills/frontend-design/SKILL.md) · [Fotografia ilustrativa](https://images.unsplash.com/photo-1546435770-a3e426bf472b)
+
+## Entrar na conta
+
+O cadastro por e-mail abre uma sessão de sete dias. Em `/auth/login`, usuários existentes podem entrar com a senha anterior. O menu do catálogo mostra o nome e permite sair. O navegador mantém um cookie HttpOnly e o banco guarda o hash do token de sessão.
+
+O botão **Continuar com Google** usa o SDK modular do Firebase Authentication. O backend valida o ID token com Firebase Admin para o projeto `evalagentproject`. Contas por senha continuam em PostgreSQL com bcrypt. Um e-mail coincidente por si só não vincula duas identidades. Para ativar Google em outro ambiente, configure `NEXT_PUBLIC_FIREBASE_API_KEY` antes do build e adicione o host em **Authentication → Configurações → Domínios autorizados** no Firebase.
