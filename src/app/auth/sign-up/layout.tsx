@@ -1,14 +1,14 @@
 "use client";
 import { useLanguage } from "@/components/language";
 import Image from "next/image";
-import { AudioLines, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import headphones from "../../../../public/headphones.jpg";
 
 export default function RegistrationLayout({ children }: { children: React.ReactNode }) {
   const { t } = useLanguage();
   return <main className="registration">
     <aside className="showcase" aria-label={t("Sobre a Ressonar")}>
-      <div className="brand"><span className="brand-icon"><AudioLines size={23} aria-hidden="true" /></span>Ressonar</div>
+      <div className="brand"><Image src="/brand/ressonar.svg" alt="Ressonar" width={170} height={44} /></div>
       <div className="showcase-content">
         <p className="statement">{t("Cada produto tem")}<br />{t("uma história.")}</p>
         <p className="showcase-copy">{t("Compartilhe como os produtos funcionam no seu dia a dia.")}</p>

@@ -1,5 +1,7 @@
 [Português](README.md) | **English**
 
+![Ressonar](public/brand/ressonar.svg)
+
 # Ressonar · EvalAgentCodersProject
 
 A Coders University product review platform. Create an account, review a product, and inspect the results of the automations. The public application runs on Vercel with PostgreSQL hosted by Supabase. Choose **English** or **Português** at the top of any page. The browser remembers the selection.
