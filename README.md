@@ -4,7 +4,7 @@
 
 Plataforma da Coders University para criar contas, avaliar um produto e acompanhar os resultados. A demonstração roda em HTTPS na Vercel, com PostgreSQL no Supabase.
 
-**[Abrir cadastro](https://ressonar-project-eval.vercel.app/auth/sign-up) · [Abrir laboratório de avaliações](https://ressonar-project-eval.vercel.app/demonstracao) · [Execuções de CI](https://github.com/GustavoKoglin/EvalAgentCodersProject/actions)**
+**[Abrir cadastro](https://evalagent-xi.vercel.app/auth/sign-up) · [Abrir laboratório de avaliações](https://evalagent-xi.vercel.app/demonstracao) · [Execuções de CI](https://github.com/GustavoKoglin/EvalAgentCodersProject/actions)**
 
 ## Roteiro para o professor
 
@@ -12,7 +12,7 @@ Plataforma da Coders University para criar contas, avaliar um produto e acompanh
 2. No laboratório, dê uma nota aos fones e escreva sobre sua experiência. A média e a contagem de temas são atualizadas no envio. O formulário atribui um identificador a cada avaliação para permitir uma repetição segura após falha de rede.
 3. Clique em **Gerar relatório** para consultar os cadastros de hoje em UTC. Repetir a operação atualiza a mesma linha do dia. A rotina agendada na Vercel fecha o dia anterior às 01h05 UTC.
 4. A síntese do agente indica quantas avaliações ela abrange. O workflow **Resumo de avaliações com Mastra** verifica diariamente às 03h27 UTC se chegaram avaliações e também permite execução manual no GitHub Actions. Runners gratuitos de repositórios públicos executam Ollama com Qwen, sem chave de provedor de IA. O agente recebe as notas agregadas e os temas reconhecidos nos comentários.
-5. Acompanhe disponibilidade e tempo de resposta no [monitor do Grafana Cloud](https://gustavokoglin.grafana.net/a/grafana-synthetic-monitoring-app/checks/8352). O Grafana pede acesso à instância. As [métricas agregadas](https://ressonar-project-eval.vercel.app/api/metrics) podem ser consultadas diretamente.
+5. Acompanhe disponibilidade e tempo de resposta no [monitor do Grafana Cloud](https://gustavokoglin.grafana.net/a/grafana-synthetic-monitoring-app/checks/8352). O Grafana pede acesso à instância. As [métricas agregadas](https://evalagent-xi.vercel.app/api/metrics) podem ser consultadas diretamente.
 
 ## Desenvolvimento
 

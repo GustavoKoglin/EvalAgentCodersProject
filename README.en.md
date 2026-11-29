@@ -4,7 +4,7 @@
 
 A Coders University product review platform. Create an account, review a product, and inspect the results of the automations. The public application runs on Vercel with PostgreSQL hosted by Supabase. Choose **English** or **Português** at the top of any page. The browser remembers the selection.
 
-**[Create an account](https://ressonar-project-eval.vercel.app/auth/sign-up) · [Review lab](https://ressonar-project-eval.vercel.app/demonstracao) · [CI runs](https://github.com/GustavoKoglin/EvalAgentCodersProject/actions)**
+**[Create an account](https://evalagent-xi.vercel.app/auth/sign-up) · [Review lab](https://evalagent-xi.vercel.app/demonstracao) · [CI runs](https://github.com/GustavoKoglin/EvalAgentCodersProject/actions)**
 
 ## Walkthrough for the instructor
 
@@ -12,7 +12,7 @@ A Coders University product review platform. Create an account, review a product
 2. In the review lab, rate the wireless headphones and write a comment. Submitting updates the average rating and topic counts. Each submission has a UUID so a network retry can safely repeat it.
 3. Choose **Generate report** to see today’s registration count in UTC. Running the report again updates the same row. Vercel Cron closes the previous UTC day at 01:05 UTC daily.
 4. The AI summary identifies how many reviews it covers. The **Resumo de avaliações com Mastra** GitHub workflow checks for new reviews at 03:27 UTC daily and supports manual runs. Mastra calls a Qwen model through Ollama on the runner. The model receives aggregated ratings and recognized topics. Generated summaries are written in Portuguese.
-5. The [Grafana Cloud monitor](https://gustavokoglin.grafana.net/a/grafana-synthetic-monitoring-app/checks/8352) measures registration page availability and response times. Access requires a Grafana account with permission on the stack. [Aggregated metrics](https://ressonar-project-eval.vercel.app/api/metrics) are also available online.
+5. The [Grafana Cloud monitor](https://gustavokoglin.grafana.net/a/grafana-synthetic-monitoring-app/checks/8352) measures registration page availability and response times. Access requires a Grafana account with permission on the stack. [Aggregated metrics](https://evalagent-xi.vercel.app/api/metrics) are also available online.
 
 ## Development
 
