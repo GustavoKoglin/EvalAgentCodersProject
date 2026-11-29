@@ -1,17 +1,17 @@
 **Português** | [English](README.en.md)
 
-![Ressonar](public/brand/ressonar.svg)
+<img src="public/brand/evalagent.svg" alt="EvalAgent" width="210">
 
-# Ressonar · EvalAgentCodersProject
+# EvalAgent · Avaliações de produtos
 
-Plataforma da Coders University para criar contas, avaliar um produto e acompanhar os resultados. A demonstração roda em HTTPS na Vercel, com PostgreSQL no Supabase.
+Plataforma da Coders University para cadastrar qualquer produto, publicar avaliações e acompanhar as notas e os resumos de cada item. A demonstração roda em HTTPS na Vercel, com PostgreSQL no Supabase.
 
 **[Abrir cadastro](https://evalagent-xi.vercel.app/auth/sign-up) · [Abrir laboratório de avaliações](https://evalagent-xi.vercel.app/demonstracao) · [Execuções de CI](https://github.com/GustavoKoglin/EvalAgentCodersProject/actions)**
 
 ## Roteiro para o professor
 
 1. No cadastro, envie senhas diferentes e confira o erro. Corrija, crie a conta e confirme a página de sucesso. Uma segunda tentativa com o mesmo e-mail mostra um alerta.
-2. No laboratório, dê uma nota aos fones e escreva sobre sua experiência. A média e a contagem de temas são atualizadas no envio. O formulário atribui um identificador a cada avaliação para permitir uma repetição segura após falha de rede.
+2. No laboratório, escolha um produto do catálogo ou adicione um pelo nome. Dê uma nota e escreva sobre sua experiência. A média e a contagem de temas são atualizadas no envio. O formulário atribui um identificador a cada avaliação para permitir uma repetição segura após falha de rede.
 3. Clique em **Gerar relatório** para consultar os cadastros de hoje em UTC. Repetir a operação atualiza a mesma linha do dia. A rotina agendada na Vercel fecha o dia anterior às 01h05 UTC.
 4. A síntese do agente indica quantas avaliações ela abrange. O workflow **Resumo de avaliações com Mastra** verifica diariamente às 03h27 UTC se chegaram avaliações e também permite execução manual no GitHub Actions. Runners gratuitos de repositórios públicos executam Ollama com Qwen, sem chave de provedor de IA. O agente recebe as notas agregadas e os temas reconhecidos nos comentários.
 5. Acompanhe disponibilidade e tempo de resposta no [monitor do Grafana Cloud](https://gustavokoglin.grafana.net/a/grafana-synthetic-monitoring-app/checks/8352). O Grafana pede acesso à instância. As [métricas agregadas](https://evalagent-xi.vercel.app/api/metrics) podem ser consultadas diretamente.
@@ -59,7 +59,7 @@ O Grafana Cloud executa uma verificação HTTPS do cadastro a partir de São Pau
 docker compose -f observability/compose.yaml up -d
 ```
 
-Abra o [painel Ressonar local](http://127.0.0.1:3430/d/ressonar-prod). Prometheus coleta métricas reais de produção. O Blackbox Exporter testa as páginas e a prontidão da API. Os serviços de observabilidade escutam em loopback.
+Abra o [painel EvalAgent local](http://127.0.0.1:3430/d/ressonar-prod). Prometheus coleta métricas reais de produção. O Blackbox Exporter testa as páginas e a prontidão da API. Os serviços de observabilidade escutam em loopback.
 
 ## Contratos HTTP
 
@@ -82,4 +82,4 @@ Abra o [painel Ressonar local](http://127.0.0.1:3430/d/ressonar-prod). Prometheu
 
 O cadastro por e-mail abre uma sessão de sete dias. Em `/auth/login`, usuários existentes podem entrar com a senha anterior. O menu do catálogo mostra o nome e permite sair. O navegador mantém um cookie HttpOnly e o banco guarda o hash do token de sessão.
 
-O botão **Continuar com Google** usa o SDK modular do Firebase Authentication. O backend valida o ID token com Firebase Admin para o projeto `evalagentproject`. Contas por senha continuam em PostgreSQL com bcrypt. Um e-mail coincidente por si só não vincula duas identidades. Para ativar Google em outro ambiente, configure `NEXT_PUBLIC_FIREBASE_API_KEY` antes do build e adicione o host em **Authentication → Configurações → Domínios autorizados** no Firebase.
+O botão **Continuar com Google** usa o SDK modular do Firebase Authentication. O backend valida o ID token com jose e as chaves públicas do Firebase para o projeto `evalagentproject`. Contas por senha continuam em PostgreSQL com bcrypt. Um e-mail coincidente por si só não vincula duas identidades. Para ativar Google em outro ambiente, configure `NEXT_PUBLIC_FIREBASE_API_KEY` antes do build e adicione o host em **Authentication → Configurações → Domínios autorizados** no Firebase.

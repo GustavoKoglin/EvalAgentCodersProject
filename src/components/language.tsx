@@ -14,7 +14,7 @@ export function LanguageProvider({initial, children}:{initial:Language; children
     setLocale(value);
     document.documentElement.lang=value;
     document.cookie="ressonar_lang="+value+"; Path=/; Max-Age=31536000; SameSite=Lax";
-    document.title=value==="en"?"Ressonar · Product reviews":"Ressonar · Avaliações de produtos";
+    document.title=value==="en"?"EvalAgent · Product reviews":"EvalAgent · Avaliações de produtos";
   }
   return <LanguageContext.Provider value={locale}><nav className="language" aria-label={locale==="en"?"Language":"Idioma"}>
     <select aria-label={locale==="en"?"Language":"Idioma"} value={locale} onChange={e=>change(e.target.value as Language)}><option value="pt-BR">Português</option><option value="en">English</option></select>

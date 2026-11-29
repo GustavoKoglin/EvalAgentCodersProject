@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 70" role="img" aria-label="EvalAgent">
+  <rect width="270" height="70" rx="14" fill="#202721"/>
+  <g transform="translate(8 8) scale(.844)"><rect width="64" height="64" rx="16" fill="#b1e2c3"/><path fill="#193e31" d="M14 14h37v30H33L19 54V44h-5z"/><path d="M22 23h21M22 30h15M22 37h9" stroke="#b1e2c3" stroke-width="3.5" stroke-linecap="round"/></g>
+  <text x="76" y="49" fill="#f8faf6" font-family="Arial,sans-serif" font-weight="700" font-size="40" letter-spacing="-1.6">EvalAgent</text>
+</svg>

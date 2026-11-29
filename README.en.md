@@ -1,10 +1,10 @@
 [Português](README.md) | **English**
 
-![Ressonar](public/brand/ressonar.svg)
+<img src="public/brand/evalagent.svg" alt="EvalAgent" width="210">
 
-# Ressonar · EvalAgentCodersProject
+# EvalAgent · Product reviews
 
-A Coders University product review platform. Create an account, review a product, and inspect the results of the automations. The public application runs on Vercel with PostgreSQL hosted by Supabase. Choose **English** or **Português** at the top of any page. The browser remembers the selection.
+A Coders University product review platform. Create an account, add and review any product, and inspect the results of the automations. The public application runs on Vercel with PostgreSQL hosted by Supabase. Choose **English** or **Português** at the top of any page. The browser remembers the selection.
 
 **[Create an account](https://evalagent-xi.vercel.app/auth/sign-up) · [Review lab](https://evalagent-xi.vercel.app/demonstracao) · [CI runs](https://github.com/GustavoKoglin/EvalAgentCodersProject/actions)**
 
@@ -81,4 +81,4 @@ Open the [local Grafana dashboard](http://127.0.0.1:3430/d/ressonar-prod). Prome
 
 Email registration starts a seven-day session. Existing users can sign in with their original password at `/auth/login`. The catalog shows the signed-in name and a sign-out control. The browser holds an HttpOnly cookie and the database stores a hash of the token.
 
-**Continue with Google** uses the modular Firebase Authentication SDK. The server verifies the ID token with Firebase Admin for project `evalagentproject`. Password accounts use PostgreSQL and bcrypt. Matching email addresses alone do not link identities. Set `NEXT_PUBLIC_FIREBASE_API_KEY` before building and add the deployment host under Firebase **Authentication → Settings → Authorized domains**.
+**Continue with Google** uses the modular Firebase Authentication SDK. The server verifies the ID token with jose and the Firebase public keys for project `evalagentproject`. Password accounts use PostgreSQL and bcrypt. Matching email addresses alone do not link identities. Set `NEXT_PUBLIC_FIREBASE_API_KEY` before building and add the deployment host under Firebase **Authentication → Settings → Authorized domains**.
